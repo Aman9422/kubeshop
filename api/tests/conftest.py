@@ -1,8 +1,7 @@
 import os
 
-os.environ.setdefault("DATABASE_URL", "sqlite://")
-os.environ.setdefault("JWT_SECRET", "test-secret-not-for-real-use")
-
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["JWT_SECRET"] = "test-secret-not-for-real-use-0123456789"
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
