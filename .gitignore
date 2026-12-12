@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Secrets and local config (the example file IS tracked)
+.env
+!.env.example
+*.pem
+*.key
+*.kubeconfig
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
