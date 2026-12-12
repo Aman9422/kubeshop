@@ -2,11 +2,13 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
+from sqlalchemy.orm import Session, selectinload
+
+from decimal import Decimal
 from app import models
 from app.db import get_db
-from app.schemas import Credentials, ProductOut, TokenOut, UserOut
+from app.schemas import Credentials, OrderIn, OrderOut, ProductOut, TokenOut, UserOut
 from app.security import (
     create_access_token,
     decode_access_token,
@@ -86,3 +88,55 @@ def login(body: Credentials, db: Session = Depends(get_db)):
 @app.get("/api/v1/auth/me", response_model=UserOut)
 def me(current_user: models.User = Depends(get_current_user)):
     return current_user
+
+
+@app.post("/api/v1/orders", response_model=OrderOut, status_code=201)
+def create_order(
+    body: OrderIn,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    quantities: dict[int, int] = {}
+    for item in body.items:
+        quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
+    if any(qty > 99 for qty in quantities.values()):
+        raise HTTPException(status_code=422, detail="quantity per product must be at most 99")
+
+    products = db.scalars(
+        select(models.Product).where(models.Product.id.in_(quantities))
+    ).all()
+    found = {product.id: product for product in products}
+    missing = sorted(set(quantities) - set(found))
+    if missing:
+        raise HTTPException(status_code=422, detail=f"unknown product ids: {missing}")
+
+    order = models.Order(user_id=current_user.id, total=Decimal("0"))
+    total = Decimal("0")
+    for product_id, qty in quantities.items():
+        product = found[product_id]
+        order.items.append(
+            models.OrderItem(
+                product_id=product_id, quantity=qty, unit_price=product.price
+            )
+        )
+        total += product.price * qty
+    order.total = total
+
+    db.add(order)
+    db.commit()
+    db.refresh(order)
+    return order
+
+
+@app.get("/api/v1/orders", response_model=list[OrderOut])
+def list_orders(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    stmt = (
+        select(models.Order)
+        .where(models.Order.user_id == current_user.id)
+        .options(selectinload(models.Order.items))
+        .order_by(models.Order.id.desc())
+    )
+    return db.scalars(stmt).all()
