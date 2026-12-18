@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta id="theme-color-light" name="theme-color" media="(prefers-color-scheme: light)" content="#F5F3EF">
+    <meta id="theme-color-dark" name="theme-color" media="(prefers-color-scheme: dark)" content="#171412">
+    <meta name="description" content="Kubeshop, a small demo shop">
+    <title>Shop | Kubeshop</title>
+    <link rel="icon" href="data:,">
+    <script src="/js/theme-init.js"></script>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-serif-latin-400-normal.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin-wght-normal.woff2">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#/">Kubeshop<span class="brand-dot" aria-hidden="true"></span></a>
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a id="products-link" href="#/">Shop</a></li>
+            <li id="orders-nav-item" hidden>
+              <a id="orders-link" class="orders-link" href="#/orders">My orders<span id="orders-count" class="cart-count" hidden>0</span></a>
+            </li>
+          </ul>
+        </nav>
+        <div class="header-spacer"></div>
+        <form class="search-form" id="search-form" role="search">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="visually-hidden" for="search-input">Search products</label>
+            <input id="search-input" name="search" type="search" placeholder="Search desk essentials" autocomplete="off">
+          </div>
+        </form>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark mode"></button>
+        <a id="cart-link" class="cart-link" href="#/cart" aria-label="Cart, 0 items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="17" cy="20" r="1.5"></circle>
+            <path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 8H6"></path>
+          </svg>
+          <span id="cart-count" class="cart-count" hidden>0</span>
+        </a>
+        <div class="account-area">
+          <a id="login-link" class="account-login" href="#/login">Log in</a>
+          <span id="account-avatar" class="avatar" aria-hidden="true" hidden></span>
+          <span id="account-email" class="account-email" hidden></span>
+          <button id="logout-button" class="link-button" type="button" hidden></button>
+        </div>
+      </div>
+    </header>
+    <main id="main-content" class="container">
+      <div
+        id="status"
+        class="status-toast"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+      <div id="app"></div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p>Kubeshop is a demo project. No payment is taken and nothing is shipped.</p>
+      </div>
+    </footer>
+    <noscript>
+      <p class="noscript-message">Kubeshop needs JavaScript to run.</p>
+    </noscript>
+  </body>
+</html>
