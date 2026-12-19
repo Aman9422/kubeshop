@@ -2,7 +2,9 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
+from contextlib import asynccontextmanager
 
+from app.config import get_settings
 from sqlalchemy.orm import Session, selectinload
 
 from decimal import Decimal
@@ -16,7 +18,13 @@ from app.security import (
     verify_password,
 )
 
-app = FastAPI(title="kubeshop API")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    get_settings()  # fail fast: crash at startup if required settings are missing
+    yield
+
+
+app = FastAPI(title="kubeshop API", lifespan=lifespan)
 bearer = HTTPBearer(auto_error=False)
 
 
