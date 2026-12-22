@@ -2,7 +2,7 @@
 
 A small e-commerce demo built to practise container and Kubernetes delivery: a FastAPI API, a plain-JavaScript storefront served by unprivileged nginx, and PostgreSQL.
 
-**Status: work in progress.** The local Docker Compose stack works. Kubernetes (kind) manifests, CI/CD and monitoring are not done yet.
+**Status: work in progress.** The local Docker Compose stack and a GitHub Actions CI pipeline (API tests, migrations on PostgreSQL, frontend checks, Compose smoke test) are in place. Kubernetes (kind) manifests, image publishing and monitoring are not done yet
 
 ## What it is, and what it is not
 
@@ -47,13 +47,15 @@ Open http://127.0.0.1:8081. Stop with `docker compose down` (data is kept in the
 - API: 29 pytest tests (in-memory SQLite). Migrations and the full order flow were also run against real PostgreSQL.
 - Frontend: 17 unit tests (`node --test`) for the cart and product-art logic.
 - Compose: start-up order, health checks, the readiness check during a database outage, and data persistence after `docker compose down` and `up`.
+- CI (GitHub Actions) runs on every pull request and every push to main: API tests, migrations up, down and up again on PostgreSQL, frontend syntax, unit tests and pattern checks, and a Compose smoke test (register, login, order, non-root and read-only checks).
 
 ## Not tested, and limits
 
 - No automated browser tests. The UI was checked by hand and with ad-hoc scripts.
-- No CI yet and no Kubernetes deployment yet.
+- No Kubernetes deployment yet, and images are not published to a registry yet.
 - Unit tests use SQLite, not PostgreSQL.
 - Not production-hardened: no TLS, no rate limiting, no backups.
+- With the database container stopped, /readyz took 4 to 8 seconds to return 503 in Compose (measured with curl). The cause has not been investigated; it will be re-measured in Kubernetes
 
 ## Credits
 
