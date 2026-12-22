@@ -39,3 +39,8 @@ export function heading(level, text) {
 export function paragraph(text, className) {
   return element("p", { text, className });
 }
+
+
+export function unsafeSetHtml(element, html) {
+  element.innerHTML = html;
+}
