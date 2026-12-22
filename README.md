@@ -47,7 +47,7 @@ Open http://127.0.0.1:8081. Stop with `docker compose down` (data is kept in the
 - API: 29 pytest tests (in-memory SQLite). Migrations and the full order flow were also run against real PostgreSQL.
 - Frontend: 17 unit tests (`node --test`) for the cart and product-art logic.
 - Compose: start-up order, health checks, the readiness check during a database outage, and data persistence after `docker compose down` and `up`.
-- CI (GitHub Actions) runs on every pull request and every push to main: API tests, migrations up, down and up again on PostgreSQL, frontend syntax, unit tests and pattern checks, and a Compose smoke test (register, login, order, non-root and read-only checks).
+- CI (GitHub Actions) runs on every pull request and every push to main: API tests, migrations up, down and up again on PostgreSQL, frontend syntax, unit tests and pattern checks, and a Compose smoke test (register, login, order, non-root and read-only checks) and a Compose smoke test (register, login, order, non-root and read-only checks), plus a gitleaks scan of the full Git history. Dependabot proposes weekly updates for actions, base images and Python packages
 
 ## Not tested, and limits
 
