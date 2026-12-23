@@ -2,7 +2,7 @@
 
 A small e-commerce demo built to practise container and Kubernetes delivery: a FastAPI API, a plain-JavaScript storefront served by unprivileged nginx, and PostgreSQL.
 
-**Status: work in progress.** The local Docker Compose stack and a GitHub Actions CI pipeline (API tests, migrations on PostgreSQL, frontend checks, Compose smoke test) are in place. Kubernetes (kind) manifests, image publishing and monitoring are not done yet
+**Status: work in progress.** The local Docker Compose stack and a GitHub Actions CI pipeline (API tests, migrations on PostgreSQL, frontend checks, Compose smoke test) are in place. Kubernetes (kind) manifests and monitoring are not done yet. Tagged releases publish container images to GHCR.
 
 ## What it is, and what it is not
 
@@ -47,12 +47,13 @@ Open http://127.0.0.1:8081. Stop with `docker compose down` (data is kept in the
 - API: 29 pytest tests (in-memory SQLite). Migrations and the full order flow were also run against real PostgreSQL.
 - Frontend: 17 unit tests (`node --test`) for the cart and product-art logic.
 - Compose: start-up order, health checks, the readiness check during a database outage, and data persistence after `docker compose down` and `up`.
-- CI (GitHub Actions) runs on every pull request and every push to main: API tests, migrations up, down and up again on PostgreSQL, frontend syntax, unit tests and pattern checks, and a Compose smoke test (register, login, order, non-root and read-only checks) and a Compose smoke test (register, login, order, non-root and read-only checks), plus a gitleaks scan of the full Git history. Dependabot proposes weekly updates for actions, base images and Python packages
+- CI (GitHub Actions) runs on every pull request and every push to main: API tests, migrations up, down and up again on PostgreSQL, frontend syntax, unit tests and pattern checks, and a Compose smoke test (register, login, order, non-root and read-only checks) and a Compose smoke test (register, login, order, non-root and read-only checks), plus a gitleaks scan of the full Git history. Dependabot proposes weekly updates for actions, base images and Python packages.
+- Release v0.1.0: the tag build passed the on-main guard, the full CI and both publish jobs. Both images were pulled without logging in and run as non-root (uid 10001 for the API, uid 101 for web).
 
 ## Not tested, and limits
 
 - No automated browser tests. The UI was checked by hand and with ad-hoc scripts.
-- No Kubernetes deployment yet, and images are not published to a registry yet.
+- No Kubernetes deployment yet. Images are linux/amd64 only and are not yet scanned for vulnerabilities or signed.
 - Unit tests use SQLite, not PostgreSQL.
 - Not production-hardened: no TLS, no rate limiting, no backups.
 - With the database container stopped, /readyz took 4 to 8 seconds to return 503 in Compose (measured with curl). The cause has not been investigated; it will be re-measured in Kubernetes
@@ -60,3 +61,21 @@ Open http://127.0.0.1:8081. Stop with `docker compose down` (data is kept in the
 ## Credits
 
 Product photos are from Unsplash (Unsplash License). Sources are listed in `frontend/public/img/photos/SOURCES.md`. Fonts (Instrument Serif and Inter) are under the SIL Open Font License; the licence texts are in `frontend/public/fonts/`.
+
+## Container images
+
+Pushing a version tag such as `v0.1.0` runs the Release workflow. It checks that the commit is on `main`, re-runs the full CI, then builds and pushes two linux/amd64 images to GitHub Container Registry. Image tags are `0.1.0`, `0.1` and `sha-<commit>`. There is no `latest` tag.
+
+- `ghcr.io/aman9422/kubeshop-api`
+- `ghcr.io/aman9422/kubeshop-web`
+
+Digests of v0.1.0:
+
+- api: `sha256:951a2fde004cd6d94168489fdad21116a984de1334bd9a4ea31b5c03e85cfba7`
+- web: `sha256:f65897c9950fc036e2f7031774c05c992d8a4950053b2662416f05f983e9fff5`
+
+The packages are public, so no login is needed:
+
+```powershell
+docker pull ghcr.io/aman9422/kubeshop-api:0.1.0
+```
