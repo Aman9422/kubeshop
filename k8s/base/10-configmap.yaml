@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeshop-config
+  namespace: kubeshop
+  labels:
+    app.kubernetes.io/part-of: kubeshop
+data:
+  POSTGRES_USER: kubeshop
+  POSTGRES_DB: kubeshop
+  JWT_ALGORITHM: HS256
+  JWT_EXPIRE_MINUTES: "60"
