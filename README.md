@@ -2,7 +2,7 @@
 
 A small e-commerce demo built to practise container and Kubernetes delivery: a FastAPI API, a plain-JavaScript storefront served by unprivileged nginx, and PostgreSQL.
 
-**Status: work in progress.** The local Docker Compose stack and a GitHub Actions CI pipeline (API tests, migrations on PostgreSQL, frontend checks, Compose smoke test) are in place. Kubernetes (kind) manifests and monitoring are not done yet. Tagged releases publish container images to GHCR.
+**Status: work in progress.** The local Docker Compose stack, a GitHub Actions CI pipeline and published container images are in place, and the app runs on a local kind (Kubernetes) cluster. Scaling, rolling-update and troubleshooting demos, and monitoring, are not done yet.
 
 ## What it is, and what it is not
 
@@ -49,11 +49,13 @@ Open http://127.0.0.1:8081. Stop with `docker compose down` (data is kept in the
 - Compose: start-up order, health checks, the readiness check during a database outage, and data persistence after `docker compose down` and `up`.
 - CI (GitHub Actions) runs on every pull request and every push to main: API tests, migrations up, down and up again on PostgreSQL, frontend syntax, unit tests and pattern checks, and a Compose smoke test (register, login, order, non-root and read-only checks) and a Compose smoke test (register, login, order, non-root and read-only checks), plus a gitleaks scan of the full Git history. Dependabot proposes weekly updates for actions, base images and Python packages.
 - Release v0.1.0: the tag build passed the on-main guard, the full CI and both publish jobs. Both images were pulled without logging in and run as non-root (uid 10001 for the API, uid 101 for web).
+- Kubernetes (kind): all pods were admitted under the Pod Security Standard restricted. PostgreSQL kept a test row after its pod was deleted. After the kind node container was restarted unexpectedly, PostgreSQL recovered from its write-ahead log. The migration Job completed (schema revision a8079fcea491, 6 products), both API replicas and both web replicas became Ready, and an order placed in the browser through the web Service was saved and listed under My orders.
 
 ## Not tested, and limits
 
 - No automated browser tests. The UI was checked by hand and with ad-hoc scripts.
-- No Kubernetes deployment yet. Images are linux/amd64 only and are not yet scanned for vulnerabilities or signed.
+- Kubernetes runs on one local kind node only: no Ingress, TLS, autoscaling, NetworkPolicy or backups, a single PostgreSQL replica, and the app is reached with kubectl port-forward. The web container's root filesystem is writable.
+- Images are linux/amd64 only and are not yet scanned for vulnerabilities or signed.
 - Unit tests use SQLite, not PostgreSQL.
 - Not production-hardened: no TLS, no rate limiting, no backups.
 - With the database container stopped, /readyz took 4 to 8 seconds to return 503 in Compose (measured with curl). The cause has not been investigated; it will be re-measured in Kubernetes
@@ -79,3 +81,36 @@ The packages are public, so no login is needed:
 ```powershell
 docker pull ghcr.io/aman9422/kubeshop-api:0.1.0
 ```
+
+## Run on Kubernetes (kind)
+
+Requirements: Docker Desktop, kind v0.33.0 and kubectl 1.36. The cluster is a single node running Kubernetes 1.36.4. Everything lives in the `kubeshop` namespace, which enforces the Pod Security Standard `restricted`. The workloads use the published GHCR images, pinned by digest.
+
+```powershell
+kind create cluster --config k8s/kind-config.yaml
+kubectl apply -f k8s/base/00-namespace.yaml
+
+# The Secret is created from the command line, so nothing secret is stored in Git.
+$pg  = python -c "import secrets; print(secrets.token_urlsafe(24))"
+$jwt = python -c "import secrets; print(secrets.token_urlsafe(48))"
+kubectl create secret generic kubeshop-secrets --namespace kubeshop --from-literal=POSTGRES_PASSWORD=$pg --from-literal=JWT_SECRET=$jwt
+Remove-Variable pg, jwt
+
+kubectl apply -f k8s/base/10-configmap.yaml -f k8s/base/20-postgres.yaml
+kubectl rollout status statefulset/postgres -n kubeshop --timeout=180s
+kubectl apply -f k8s/base/30-migrate-job.yaml
+kubectl wait --for=condition=complete job/migrate -n kubeshop --timeout=180s
+kubectl apply -f k8s/base/40-api.yaml -f k8s/base/50-web.yaml
+kubectl rollout status deployment/api -n kubeshop --timeout=180s
+kubectl rollout status deployment/web -n kubeshop --timeout=180s
+kubectl port-forward svc/web 8081:80 -n kubeshop
+```
+
+Then open http://127.0.0.1:8081. A Job cannot be changed once created, so to run migrations again after an upgrade, delete it first with `kubectl delete job migrate -n kubeshop`. Remove everything with `kind delete cluster --name kubeshop`. `k8s/examples/secret.example.yaml` shows the shape of the Secret and is never applied.
+
+| Part | Kind of object | Replicas |
+|---|---|---|
+| PostgreSQL | StatefulSet with a 1 Gi volume and two Services (headless and ClusterIP) | 1 |
+| Migrations | Job running `alembic upgrade head` | runs once |
+| API | Deployment with probes, resource limits and a read-only root filesystem | 2 |
+| Web | Deployment of unprivileged nginx | 2 |
