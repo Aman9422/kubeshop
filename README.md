@@ -114,3 +114,5 @@ Then open http://127.0.0.1:8081. A Job cannot be changed once created, so to run
 | Migrations | Job running `alembic upgrade head` | runs once |
 | API | Deployment with probes, resource limits and a read-only root filesystem | 2 |
 | Web | Deployment of unprivileged nginx | 2 |
+
+After Docker Desktop or the machine restarts, the kind node restarts with it. Pods restart on their own (RESTARTS goes up), PostgreSQL replays its write-ahead log, and data on the volume is kept. kubectl port-forward does not survive a restart and must be started again.
