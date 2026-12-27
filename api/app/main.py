@@ -3,7 +3,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from contextlib import asynccontextmanager
-
+import os
 from app.config import get_settings
 from sqlalchemy.orm import Session, selectinload
 
@@ -23,6 +23,7 @@ async def lifespan(_: FastAPI):
     get_settings()  # fail fast: crash at startup if required settings are missing
     yield
 
+APP_VERSION = os.getenv("APP_VERSION", "dev")
 
 app = FastAPI(title="kubeshop API", lifespan=lifespan)
 bearer = HTTPBearer(auto_error=False)
@@ -45,7 +46,7 @@ def get_current_user(
 
 @app.get("/api/v1/healthz")
 def healthz():
-    return {"status": "ok"}
+    return {"status": "ok", "version": APP_VERSION}
 
 
 @app.get("/api/v1/readyz")
