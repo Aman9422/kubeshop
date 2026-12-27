@@ -18,7 +18,9 @@ def add_products(db):
 def test_healthz(client):
     response = client.get("/api/v1/healthz")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["version"] == "dev"
 
 
 def test_readyz_ok(client):
