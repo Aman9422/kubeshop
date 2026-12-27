@@ -18,6 +18,8 @@ RUN pip install -r requirements.txt
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
 
 USER 10001:10001
 EXPOSE 8000
