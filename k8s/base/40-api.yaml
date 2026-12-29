@@ -23,6 +23,8 @@ metadata:
   labels:
     app.kubernetes.io/name: api
     app.kubernetes.io/part-of: kubeshop
+  annotations:
+    kubernetes.io/change-cause: "api 0.1.1: report build version in /healthz"
 spec:
   replicas: 2
   revisionHistoryLimit: 5
@@ -48,7 +50,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/aman9422/kubeshop-api:0.1.0@sha256:951a2fde004cd6d94168489fdad21116a984de1334bd9a4ea31b5c03e85cfba7
+          image: ghcr.io/aman9422/kubeshop-api:0.1.1@sha256:6f15db40a8cbda01a918e0e158f96de0202039779908c140d34fea23692bc7b6
           ports:
             - name: http
               containerPort: 8000
