@@ -123,6 +123,10 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "8"]
       volumes:
         - name: tmp
           emptyDir: {}
